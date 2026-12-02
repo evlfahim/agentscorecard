@@ -7,3 +7,4 @@ export * from "./store.js";
 export * from "./runner.js";
 export * from "./cost.js";
 export * from "./checker.js";
+export * from "./scorecard.js";

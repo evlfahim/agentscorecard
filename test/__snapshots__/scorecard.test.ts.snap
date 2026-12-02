@@ -1,0 +1,16 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`scorecard > renders markdown with snapshot 1`] = `
+"# Scorecard: demo
+
+- Pass rate: **1/2** (50.0%)
+- Total cost: $0.0075
+- Total time: 4.2s
+- Generated: 2026-01-01T00:00:00.000Z
+
+| Harness | Model | Result | Cost | Time | Reason |
+| --- | --- | --- | --- | --- | --- |
+| h | gpt-4o | PASS | $0.0075 | 1.2s | ok |
+| h2 | gpt-4o | FAIL | $0.0000 | 3.0s | bad \\| thing |
+"
+`;
