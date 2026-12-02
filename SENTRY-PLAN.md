@@ -34,7 +34,7 @@ Core engine is a standalone npm package (agentscorecard-core) with no UI imports
 - [x] 5. Implement the checker: run pass/fail check (command exit, file assertion, or LLM judge stub) and produce a one-line reason; add tests for pass and fail
 - [x] 6. Build the scorecard aggregator: group runs by task, compute pass rate, total cost, total time, and render a Markdown report; add a snapshot test
 - [x] 7. Build the CLI: `agentscorecard run`, `agentscorecard report`, `agentscorecard list`; wire to the engine and add a CLI smoke test
-- [ ] 8. Build the local web UI: serve a dashboard listing tasks/runs with pass/fail badges, cost, time, reason; add a basic render test
+- [x] 8. Build the local web UI: serve a dashboard listing tasks/runs with pass/fail badges, cost, time, reason; add a basic render test
 - [ ] 9. Add re-run/regression: store run history per task and show delta vs previous run; add a test
 - [ ] 10. Add LLM-judge checker stub and harness adapter interface (Claude Code, Codex, generic shell); add adapter tests
 - [ ] 11. Add export: HTML/Markdown scorecard export and a shareable single-file report; add an export test

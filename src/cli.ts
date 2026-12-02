@@ -7,6 +7,7 @@ import { runTask } from "./runner.js";
 import { runCheck } from "./checker.js";
 import { buildScorecard, renderMarkdown, type ScoredRun } from "./scorecard.js";
 import { openDb, listRuns } from "./store.js";
+import { createApp } from "./web.js";
 
 export const DEFAULT_DB = ".agentscorecard/agentscorecard.db";
 
@@ -89,6 +90,17 @@ export function buildProgram(): Command {
     .option("--task <name>", "filter by task name")
     .action(async (opts: { db: string; task?: string }) => {
       console.log(await cmdList({ db: opts.db, task: opts.task }));
+    });
+
+  program
+    .command("serve")
+    .description("Serve the local web dashboard")
+    .option("--db <path>", "SQLite db path", DEFAULT_DB)
+    .option("--port <n>", "port", "3737")
+    .action(async (opts: { db: string; port: string }) => {
+      const app = createApp(opts.db);
+      const port = Number(opts.port);
+      app.listen(port, () => console.log(`AgentScorecard dashboard: http://localhost:${port}`));
     });
 
   return program;
