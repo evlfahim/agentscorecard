@@ -1,8 +1,32 @@
 # AgentScorecard
 
-Local-first AI agent benchmark: reruns the same task across harnesses/models and produces a pass/fail scorecard with cost, time and a one-line reason — making agent work comparable instead of buried in chat logs.
+**Rerun the same task across harnesses/models and get a pass/fail scorecard with cost, time and a one-line reason — making agent work comparable instead of buried in chat logs.**
 
-Everything is stored locally in `.agentscorecard/` (SQLite). No cloud required.
+![Dashboard desktop](docs/screenshots/desktop.png)
+![Dashboard mobile](docs/screenshots/mobile.png)
+
+Local-first: everything is stored in `.agentscorecard/` (SQLite). No cloud required.
+
+## Why it's better than the alternatives
+
+| Approach | What it shows | What it misses |
+| --- | --- | --- |
+| Chat logs | What happened | Whether it worked |
+| AgentOps-style dashboards | Cost | Task pass/fail |
+| OSWorld-style benchmarks | Rigorous pass/fail | Heavyweight (VMs), doesn't fit a single repo task |
+| agentmemory-style memory layers | History | Outcome scoring |
+| **AgentScorecard** | Pass/fail + cost + time + one-line reason, per cell | — |
+
+## Features
+
+- **Task definition files** (YAML/JSON): prompt, harness/model matrix, and a pass/fail check (command exit, file assertion, or LLM judge)
+- **Isolated runner**: each task × harness × model cell runs in a temp workspace; captures exit code, stdout/stderr, duration, token/cost usage
+- **Scorecard output**: per-cell pass/fail, cost, time, one-line reason, plus aggregate stats and a shareable HTML/Markdown report
+- **Local-first storage**: SQLite in `.agentscorecard/`, no cloud
+- **Web dashboard**: browse runs, compare cells side by side, re-run a single cell
+- **Cost estimation**: token usage → cost via a local price table, overridable per model
+- **Regression tracking**: one-command rerun of the same task; delta vs previous batch
+- **Plugin-friendly core**: pure TypeScript engine with a thin CLI and web shell
 
 ## Install
 
@@ -82,7 +106,14 @@ Token usage is converted to cost via a local price table (`src/cost.ts`) with pe
 
 Each `run` invocation assigns a batch id. The CLI prints a delta vs the previous batch for the same task: pass-rate/cost/time changes and per-cell regressions/improvements.
 
-## Wrapping the core as a VS Code extension or MCP server
+## Tests
+
+```bash
+npm test        # vitest suite
+npm run build   # tsc -> dist/
+```
+
+## Becoming a plugin
 
 The core engine is a standalone, UI-free TypeScript package (`src/index.ts`, built to `dist/`). It has no Express/CLI imports.
 
@@ -108,13 +139,6 @@ Expose two tools over stdio:
 - `get_scorecard({ taskName })` → returns the latest scorecard for a task
 
 Both are thin wrappers over `runTask` / `buildScorecard` from the core package.
-
-## Development
-
-```bash
-npm test        # vitest suite
-npm run build   # tsc -> dist/
-```
 
 ## Project layout
 
