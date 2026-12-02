@@ -45,14 +45,14 @@ matrix:
   - harness: shell
     model: default
 check:
-  type: file            # command | file | judge
+  type: file            # command | file | llm-judge (alias: judge)
   path: hello.txt
   contains: "hello world"
 timeoutSeconds: 60
 ```
 
 - `matrix`: list of `{ harness, model }` cells to run.
-- `check`: pass/fail check — `command` (exit code), `file` (path exists / contains text), or `judge` (LLM judge stub, pluggable).
+- `check`: pass/fail check — `command` (exit code), `file` (path exists / contains text), or `llm-judge` (LLM judge stub, pluggable; `judge` is accepted as an alias). `llm-judge` requires a non-empty `criteria` string.
 - `timeoutSeconds`: per-cell timeout.
 
 ## CLI commands

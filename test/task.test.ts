@@ -25,3 +25,10 @@ describe("task schema", () => {
     expect(t.check.type).toBe("file");
   });
 });
+
+describe("judge alias", () => {
+  it("accepts 'judge' and normalizes to llm-judge", () => {
+    const t = validateTask({ name: "t", prompt: "p", matrix: [{ harness: "h", model: "m" }], check: { type: "judge", criteria: "looks good" } });
+    expect(t.check).toEqual({ type: "llm-judge", criteria: "looks good" });
+  });
+});

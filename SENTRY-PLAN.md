@@ -40,6 +40,6 @@ Core engine is a standalone npm package (agentscorecard-core) with no UI imports
 - [x] 11. Add export: HTML/Markdown scorecard export and a shareable single-file report; add an export test
 - [x] 12. Write README: how to install, run, view the dashboard, and how to wrap the core as a VS Code extension or MCP server
 - [x] 13. Fix `agentscorecard serve` so the process actually binds and stays alive (verify listen/await and CLI entry)
-- [ ] 14. Align README/sample with the zod schema (accept `judge` or document `llm-judge` + required criteria)
+- [x] 14. Align README/sample with the zod schema (accept `judge` or document `llm-judge` + required criteria)
 - [ ] 15. Make the web dashboard read stored checkPass/checkReason instead of exit code only
 - [ ] 16. Make export filter by the task's latest batch deterministically (e.g., group by batchId and pick newest)

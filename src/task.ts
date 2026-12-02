@@ -6,6 +6,7 @@ export const checkSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("command"), command: z.string().min(1) }),
   z.object({ type: z.literal("file"), path: z.string().min(1), contains: z.string().optional() }),
   z.object({ type: z.literal("llm-judge"), criteria: z.string().min(1) }),
+  z.object({ type: z.literal("judge"), criteria: z.string().min(1) }).transform((c) => ({ type: "llm-judge" as const, criteria: c.criteria })),
 ]);
 
 export const cellSchema = z.object({
