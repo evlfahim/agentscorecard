@@ -151,7 +151,19 @@ export function buildProgram(): Command {
     .action(async (opts: { db: string; port: string }) => {
       const app = createApp(opts.db);
       const port = Number(opts.port);
-      app.listen(port, () => console.log(`AgentScorecard dashboard: http://localhost:${port}`));
+      await new Promise<void>((resolveListen, rejectListen) => {
+        const server = app.listen(port, () => {
+          console.log(`AgentScorecard dashboard: http://localhost:${port}`);
+          resolveListen();
+        });
+        server.on("error", rejectListen);
+        // Keep the process alive until the user interrupts.
+        const shutdown = () => { server.close(); process.exit(0); };
+        process.on("SIGINT", shutdown);
+        process.on("SIGTERM", shutdown);
+      });
+      // Stay alive: the listening server holds the event loop; do not return.
+      await new Promise<void>(() => {});
     });
 
   return program;
@@ -161,7 +173,10 @@ export async function main(argv: string[] = process.argv): Promise<void> {
   await buildProgram().parseAsync(argv);
 }
 
-const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+import { realpathSync } from "node:fs";
+const isMain = !!process.argv[1] && import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1]))).href;
 if (isMain) {
   main().catch((err) => {
     console.error(err instanceof Error ? err.message : String(err));
