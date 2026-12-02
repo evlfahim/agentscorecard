@@ -90,3 +90,31 @@ check:
     });
   });
 });
+
+describe("cmdExport latest batch", () => {
+  it("exports only the newest batch, not the newest run's batch ambiguity", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "agentscorecard-export-batch-"));
+    try {
+      const dbPath = join(dir, "db.sqlite");
+      const taskPath = join(dir, "task.yaml");
+      await writeFile(taskPath, `
+name: batched
+prompt: p
+matrix:
+  - harness: fake
+    model: m1
+check:
+  type: command
+  command: "true"
+`);
+      await cmdRun({ task: taskPath, db: dbPath, harnessCommand: "echo one" });
+      await cmdRun({ task: taskPath, db: dbPath, harnessCommand: "echo two" });
+      const res = await cmdExport({ task: "batched", db: dbPath, out: join(dir, "out") });
+      // latest batch has 1 run; markdown should mention only one row (not two runs from two batches)
+      const rows = res.markdown.split("\n").filter((l) => l.startsWith("|") && !l.includes("---") && !l.includes("Harness"));
+      expect(rows.length).toBe(1);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});

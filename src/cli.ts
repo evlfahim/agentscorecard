@@ -6,7 +6,7 @@ import { loadTask } from "./task.js";
 import { runTask } from "./runner.js";
 import { runCheck } from "./checker.js";
 import { buildScorecard, renderMarkdown, type ScoredRun } from "./scorecard.js";
-import { openDb, listRuns, updateRunCheck } from "./store.js";
+import { openDb, listRuns, listBatches, updateRunCheck } from "./store.js";
 import { parseUsageFromStdout, estimateCost } from "./cost.js";
 import { computeRegression, renderRegression } from "./regression.js";
 import { createApp } from "./web.js";
@@ -61,10 +61,9 @@ export async function cmdExport(opts: { task: string; db: string; out?: string }
   const dir = reportsDir(opts.db);
   const db = openDb(opts.db);
   try {
-    const runs = listRuns(db, opts.task);
-    if (runs.length === 0) throw new Error(`No runs found for task "${opts.task}"`);
-    const batchId = runs[0].batchId ?? null;
-    const batch = runs.filter((r) => (r.batchId ?? null) === batchId);
+    const batches = listBatches(db, opts.task);
+    if (batches.length === 0) throw new Error(`No runs found for task "${opts.task}"`);
+    const batch = batches[0].runs;
     const scored = batch.map((r) => {
       const usage = parseUsageFromStdout(r.stdout);
       const costUsd = usage ? estimateCost(usage, r.model) : 0;

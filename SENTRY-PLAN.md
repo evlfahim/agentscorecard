@@ -42,4 +42,4 @@ Core engine is a standalone npm package (agentscorecard-core) with no UI imports
 - [x] 13. Fix `agentscorecard serve` so the process actually binds and stays alive (verify listen/await and CLI entry)
 - [x] 14. Align README/sample with the zod schema (accept `judge` or document `llm-judge` + required criteria)
 - [x] 15. Make the web dashboard read stored checkPass/checkReason instead of exit code only
-- [ ] 16. Make export filter by the task's latest batch deterministically (e.g., group by batchId and pick newest)
+- [x] 16. Make export filter by the task's latest batch deterministically (e.g., group by batchId and pick newest)

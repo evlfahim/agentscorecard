@@ -104,5 +104,9 @@ export function listBatches(db: Database.Database, taskName: string): BatchSumma
     }
     b.runs.push(r);
   }
-  return [...map.values()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  return [...map.values()].sort((a, b) => {
+    const aMax = Math.max(...a.runs.map((r) => r.id ?? 0));
+    const bMax = Math.max(...b.runs.map((r) => r.id ?? 0));
+    return bMax - aMax;
+  });
 }
