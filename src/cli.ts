@@ -6,7 +6,8 @@ import { loadTask } from "./task.js";
 import { runTask } from "./runner.js";
 import { runCheck } from "./checker.js";
 import { buildScorecard, renderMarkdown, type ScoredRun } from "./scorecard.js";
-import { openDb, listRuns } from "./store.js";
+import { openDb, listRuns, updateRunCheck } from "./store.js";
+import { computeRegression, renderRegression } from "./regression.js";
 import { createApp } from "./web.js";
 
 export const DEFAULT_DB = ".agentscorecard/agentscorecard.db";
@@ -19,18 +20,27 @@ export async function cmdRun(opts: { task: string; db: string; harnessCommand?: 
   const task = await loadTask(opts.task);
   const runs = await runTask(task, { dbPath: opts.db, harnessCommand: opts.harnessCommand });
   const scored: ScoredRun[] = [];
-  for (const run of runs) {
-    const check = await runCheck(task, run);
-    scored.push({ run, check });
+  const db = openDb(opts.db);
+  try {
+    for (const run of runs) {
+      const check = await runCheck(task, run);
+      scored.push({ run, check });
+      if (run.id) updateRunCheck(db, run.id, check.pass, check.reason);
+    }
+  } finally {
+    db.close();
   }
   const sc = buildScorecard(task, scored);
   const md = renderMarkdown(sc);
+  const batchId = runs[0]?.batchId ?? null;
+  const regression = computeRegression(task, scored, batchId, opts.db);
+  const regMd = renderRegression(regression);
   const dir = reportsDir(opts.db);
   await mkdir(dir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const reportPath = join(dir, `${task.name}-${stamp}.md`);
   await writeFile(reportPath, md);
-  return `${md}\nReport saved to ${reportPath}`;
+  return `${md}\n${regMd}\nReport saved to ${reportPath}`;
 }
 
 export async function cmdReport(opts: { task: string; db: string }): Promise<string> {

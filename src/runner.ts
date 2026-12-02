@@ -9,6 +9,7 @@ export interface RunCellOptions {
   dbPath?: string;
   harnessCommand?: string; // override for testing / custom harnesses
   timeoutSeconds?: number;
+  batchId?: string; // group runs from a single task invocation
 }
 
 export interface RunCellResult extends Omit<RunRecord, "id"> {
@@ -66,6 +67,7 @@ export async function runCell(task: Task, cell: Cell, opts: RunCellOptions = {})
 
   const durationMs = Date.now() - started;
   const record: RunRecord = {
+    batchId: opts.batchId ?? null,
     taskName: task.name,
     harness: cell.harness,
     model: cell.model,
@@ -91,9 +93,10 @@ export async function runCell(task: Task, cell: Cell, opts: RunCellOptions = {})
 }
 
 export async function runTask(task: Task, opts: RunCellOptions = {}): Promise<RunCellResult[]> {
+  const batchId = opts.batchId ?? `batch-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const results: RunCellResult[] = [];
   for (const cell of task.matrix) {
-    results.push(await runCell(task, cell, opts));
+    results.push(await runCell(task, cell, { ...opts, batchId }));
   }
   return results;
 }
