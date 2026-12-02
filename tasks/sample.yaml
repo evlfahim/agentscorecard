@@ -1,0 +1,10 @@
+name: hello-world
+prompt: "Create a file called hello.txt containing the exact text 'hello world'."
+matrix:
+  - harness: shell
+    model: default
+check:
+  type: file
+  path: hello.txt
+  contains: "hello world"
+timeoutSeconds: 60

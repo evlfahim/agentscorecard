@@ -1,0 +1,1 @@
+- 2026-12-02 15:10 Step 1 done: Initialized the agentscorecard project: npm init, installed typescript, commander, better-sqlite3, express, vite (+ vitest, @types), added tsconfig.json (NodeNext, strict), src/index.ts with VERSION/hello, a vitest smoke test, and package.json scripts (build/test). npm test passes (1/1) and tsc --noEmit is clean.
