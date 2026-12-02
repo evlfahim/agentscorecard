@@ -24,8 +24,8 @@ function snippet(s: string, n = 140): string {
 export function runToView(r: RunRecord): RunView {
   const usage = parseUsageFromStdout(r.stdout);
   const costUsd = usage ? estimateCost(usage, r.model) : 0;
-  const pass = r.status === "completed" && r.exitCode === 0;
-  const reason = snippet(r.stdout || r.stderr || (r.status === "timeout" ? "timed out" : `exit ${r.exitCode ?? "error"}`));
+  const pass = r.checkPass !== null && r.checkPass !== undefined ? r.checkPass : r.status === "completed" && r.exitCode === 0;
+  const reason = r.checkReason ?? snippet(r.stdout || r.stderr || (r.status === "timeout" ? "timed out" : `exit ${r.exitCode ?? "error"}`));
   return {
     id: r.id ?? null,
     taskName: r.taskName,

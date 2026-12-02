@@ -54,7 +54,7 @@ export function insertRun(db: Database.Database, run: RunRecord): number {
     INSERT INTO runs (batch_id, task_name, harness, model, exit_code, duration_ms, stdout, stderr, status, check_pass, check_reason, created_at)
     VALUES (@batchId, @taskName, @harness, @model, @exitCode, @durationMs, @stdout, @stderr, @status, @checkPass, @checkReason, @createdAt)
   `);
-  const info = stmt.run({ ...run, batchId: run.batchId ?? null, checkPass: run.checkPass ?? null, checkReason: run.checkReason ?? null });
+  const info = stmt.run({ ...run, batchId: run.batchId ?? null, checkPass: run.checkPass === null || run.checkPass === undefined ? null : (run.checkPass ? 1 : 0), checkReason: run.checkReason ?? null });
   return Number(info.lastInsertRowid);
 }
 

@@ -52,3 +52,16 @@ describe("web dashboard", () => {
     }
   });
 });
+
+describe("web dashboard check results", () => {
+  it("uses stored checkPass/checkReason when present", () => {
+    const db = openDb(dbPath);
+    insertRun(db, { taskName: "t", harness: "h", model: "m", exitCode: 0, durationMs: 100, stdout: "ok", stderr: "", status: "completed", checkPass: false, checkReason: "file assertion failed", createdAt: new Date().toISOString() });
+    db.close();
+    const db2 = openDb(dbPath);
+    const runs = listRuns(db2).map(runToView);
+    db2.close();
+    expect(runs[0].pass).toBe(false);
+    expect(runs[0].reason).toBe("file assertion failed");
+  });
+});
