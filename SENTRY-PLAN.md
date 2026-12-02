@@ -38,4 +38,4 @@ Core engine is a standalone npm package (agentscorecard-core) with no UI imports
 - [x] 9. Add re-run/regression: store run history per task and show delta vs previous run; add a test
 - [x] 10. Add LLM-judge checker stub and harness adapter interface (Claude Code, Codex, generic shell); add adapter tests
 - [x] 11. Add export: HTML/Markdown scorecard export and a shareable single-file report; add an export test
-- [ ] 12. Write README: how to install, run, view the dashboard, and how to wrap the core as a VS Code extension or MCP server
+- [x] 12. Write README: how to install, run, view the dashboard, and how to wrap the core as a VS Code extension or MCP server
