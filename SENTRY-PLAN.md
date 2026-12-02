@@ -29,7 +29,7 @@ Core engine is a standalone npm package (agentscorecard-core) with no UI imports
 ## Steps
 - [x] 1. Init project: npm init, install typescript, commander, better-sqlite3, express, vite; add vitest and a smoke test; run npm test
 - [x] 2. Define the task schema (types + zod validation) and a sample task.yaml; add a unit test validating a good and a bad task file
-- [ ] 3. Implement the runner: spawn harness CLI per cell in a temp dir, capture exit code/duration/output, write a Run record to SQLite; add a test with a fake harness command
+- [x] 3. Implement the runner: spawn harness CLI per cell in a temp dir, capture exit code/duration/output, write a Run record to SQLite; add a test with a fake harness command
 - [ ] 4. Implement cost estimation: token usage -> cost via a local price table with overrides; add a unit test
 - [ ] 5. Implement the checker: run pass/fail check (command exit, file assertion, or LLM judge stub) and produce a one-line reason; add tests for pass and fail
 - [ ] 6. Build the scorecard aggregator: group runs by task, compute pass rate, total cost, total time, and render a Markdown report; add a snapshot test

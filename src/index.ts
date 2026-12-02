@@ -3,3 +3,5 @@ export function hello(): string {
   return "agentscorecard";
 }
 export * from "./task.js";
+export * from "./store.js";
+export * from "./runner.js";
