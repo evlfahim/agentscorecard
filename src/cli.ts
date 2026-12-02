@@ -7,8 +7,10 @@ import { runTask } from "./runner.js";
 import { runCheck } from "./checker.js";
 import { buildScorecard, renderMarkdown, type ScoredRun } from "./scorecard.js";
 import { openDb, listRuns, updateRunCheck } from "./store.js";
+import { parseUsageFromStdout, estimateCost } from "./cost.js";
 import { computeRegression, renderRegression } from "./regression.js";
 import { createApp } from "./web.js";
+import { exportScorecard } from "./export.js";
 
 export const DEFAULT_DB = ".agentscorecard/agentscorecard.db";
 
@@ -53,6 +55,34 @@ export async function cmdReport(opts: { task: string; db: string }): Promise<str
   }
   if (files.length === 0) throw new Error(`No reports found for task "${opts.task}" in ${dir}`);
   return await readFile(join(dir, files[files.length - 1]), "utf8");
+}
+
+export async function cmdExport(opts: { task: string; db: string; out?: string }): Promise<{ markdown: string; html: string; dir: string }> {
+  const dir = reportsDir(opts.db);
+  const db = openDb(opts.db);
+  try {
+    const runs = listRuns(db, opts.task);
+    if (runs.length === 0) throw new Error(`No runs found for task "${opts.task}"`);
+    const batchId = runs[0].batchId ?? null;
+    const batch = runs.filter((r) => (r.batchId ?? null) === batchId);
+    const scored = batch.map((r) => {
+      const usage = parseUsageFromStdout(r.stdout);
+      const costUsd = usage ? estimateCost(usage, r.model) : 0;
+      const pass = r.checkPass ?? (r.status === "completed" && r.exitCode === 0);
+      const reason = r.checkReason ?? `exit ${r.exitCode ?? "error"}`;
+      return { run: { ...r, workspace: "" } as any, check: { pass, reason } as any, costUsd };
+    });
+    const sc = buildScorecard({ name: opts.task } as any, scored);
+    const { markdown, html } = exportScorecard(sc);
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const outDir = opts.out ?? dir;
+    await mkdir(outDir, { recursive: true });
+    await writeFile(join(outDir, `${opts.task}-${stamp}.html`), html);
+    await writeFile(join(outDir, `${opts.task}-${stamp}.md`), markdown);
+    return { markdown, html, dir: outDir };
+  } finally {
+    db.close();
+  }
 }
 
 export async function cmdList(opts: { db: string; task?: string }): Promise<string> {
@@ -100,6 +130,17 @@ export function buildProgram(): Command {
     .option("--task <name>", "filter by task name")
     .action(async (opts: { db: string; task?: string }) => {
       console.log(await cmdList({ db: opts.db, task: opts.task }));
+    });
+
+  program
+    .command("export")
+    .description("Export HTML/Markdown scorecard for a task")
+    .argument("<task>", "task name")
+    .option("--db <path>", "SQLite db path", DEFAULT_DB)
+    .option("--out <dir>", "output directory")
+    .action(async (task: string, opts: { db: string; out?: string }) => {
+      const res = await cmdExport({ task, db: opts.db, out: opts.out });
+      console.log(`Exported HTML/Markdown scorecard for "${task}" to ${res.dir}`);
     });
 
   program
