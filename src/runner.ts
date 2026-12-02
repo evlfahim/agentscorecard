@@ -3,6 +3,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Cell, Task } from "./task.js";
+import { buildHarnessCommand } from "./adapters.js";
 import { openDb, insertRun, type RunRecord } from "./store.js";
 
 export interface RunCellOptions {
@@ -18,13 +19,13 @@ export interface RunCellResult extends Omit<RunRecord, "id"> {
 }
 
 export function defaultHarnessCommand(cell: Cell, task: Task): string {
-  return `${cell.harness} --model ${JSON.stringify(cell.model)} --prompt ${JSON.stringify(task.prompt)}`;
+  return buildHarnessCommand(cell, task, "");
 }
 
 export async function runCell(task: Task, cell: Cell, opts: RunCellOptions = {}): Promise<RunCellResult> {
   const workspace = await mkdtemp(join(tmpdir(), "agentscorecard-"));
   const timeoutMs = (opts.timeoutSeconds ?? task.timeoutSeconds ?? 120) * 1000;
-  const command = opts.harnessCommand ?? defaultHarnessCommand(cell, task);
+  const command = opts.harnessCommand ?? buildHarnessCommand(cell, task, workspace);
   const started = Date.now();
 
   let stdout = "";

@@ -38,15 +38,29 @@ async function runFileCheck(check: Extract<Check, { type: "file" }>, workspace: 
   return { pass: false, reason: `file ${check.path} missing expected text: "${truncate(check.contains, 60)}"` };
 }
 
-// Deterministic LLM-judge stub: passes when the harness produced output and the run completed.
-// Replace with a real judge (e.g., harness call) by swapping this function.
-function runLlmJudgeCheck(check: Extract<Check, { type: "llm-judge" }>, run: RunCellResult): CheckResult {
-  if (run.status !== "completed") return { pass: false, reason: `judge stub: run ${run.status}, not judged` };
-  if (!run.stdout.trim()) return { pass: false, reason: `judge stub: empty output for criteria "${truncate(check.criteria, 60)}"` };
-  return { pass: true, reason: `judge stub: output present for criteria "${truncate(check.criteria, 60)}"` };
+// Pluggable LLM-judge interface. The default is a deterministic stub; swap in a
+// real judge (e.g., a harness call) via the `judge` option.
+export interface LlmJudge {
+  judge(criteria: string, run: RunCellResult): Promise<CheckResult> | CheckResult;
 }
 
-export async function runCheck(task: Task, run: RunCellResult): Promise<CheckResult> {
+export const stubJudge: LlmJudge = {
+  judge(criteria, run) {
+    if (run.status !== "completed") return { pass: false, reason: `judge stub: run ${run.status}, not judged` };
+    if (!run.stdout.trim()) return { pass: false, reason: `judge stub: empty output for criteria "${truncate(criteria, 60)}"` };
+    return { pass: true, reason: `judge stub: output present for criteria "${truncate(criteria, 60)}"` };
+  },
+};
+
+async function runLlmJudgeCheck(check: Extract<Check, { type: "llm-judge" }>, run: RunCellResult, judge: LlmJudge): Promise<CheckResult> {
+  return judge.judge(check.criteria, run);
+}
+
+export interface RunCheckOptions {
+  judge?: LlmJudge;
+}
+
+export async function runCheck(task: Task, run: RunCellResult, opts: RunCheckOptions = {}): Promise<CheckResult> {
   const check = task.check;
   switch (check.type) {
     case "command":
@@ -54,6 +68,6 @@ export async function runCheck(task: Task, run: RunCellResult): Promise<CheckRes
     case "file":
       return runFileCheck(check, run.workspace);
     case "llm-judge":
-      return runLlmJudgeCheck(check, run);
+      return runLlmJudgeCheck(check, run, opts.judge ?? stubJudge);
   }
 }

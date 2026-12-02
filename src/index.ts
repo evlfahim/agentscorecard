@@ -10,3 +10,4 @@ export * from "./checker.js";
 export * from "./scorecard.js";
 export * from "./web.js";
 export * from "./regression.js";
+export * from "./adapters.js";
